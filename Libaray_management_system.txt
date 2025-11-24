@@ -1,0 +1,192 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+class Book {
+public:
+    int id;
+    string name;
+    string author;
+    Book* next;
+
+    Book(int id, string name, string author) {
+        this->id = id;
+        this->name = name;
+        this->author = author;
+        next = NULL;
+    }
+};
+
+class Library {
+    Book* head;
+
+public:
+    Library() {
+        head = NULL;
+    }
+
+    // Add Book
+    void addBook(int id, string name, string author) {
+        Book* newBook = new Book(id, name, author);
+
+        if (!head) {
+            head = newBook;
+            cout << "Book added successfully!\n";
+            return;
+        }
+
+        // Insert at end
+        Book* temp = head;
+        while (temp->next != NULL)
+            temp = temp->next;
+
+        temp->next = newBook;
+        cout << "Book added successfully!\n";
+    }
+
+    // Display All Books
+    void displayBooks() {
+        if (!head) {
+            cout << "No books in library.\n";
+            return;
+        }
+
+        Book* temp = head;
+        cout << "\n--- BOOK LIST ---\n";
+        while (temp) {
+            cout << "ID: " << temp->id 
+                 << " | Name: " << temp->name 
+                 << " | Author: " << temp->author << endl;
+            temp = temp->next;
+        }
+        cout << "-----------------\n";
+    }
+
+    // Search Book by ID
+    void searchBook(int id) {
+        Book* temp = head;
+        while (temp) {
+            if (temp->id == id) {
+                cout << "Book Found!\n";
+                cout << "ID: " << temp->id
+                     << " | Name: " << temp->name
+                     << " | Author: " << temp->author << endl;
+                return;
+            }
+            temp = temp->next;
+        }
+        cout << "Book not found.\n";
+    }
+
+    // Delete Book
+    void deleteBook(int id) {
+        if (!head) {
+            cout << "Library empty.\n";
+            return;
+        }
+
+        // Book at head
+        if (head->id == id) {
+            Book* temp = head;
+            head = head->next;
+            delete temp;
+            cout << "Book deleted.\n";
+            return;
+        }
+
+        Book* prev = NULL;
+        Book* curr = head;
+
+        while (curr && curr->id != id) {
+            prev = curr;
+            curr = curr->next;
+        }
+
+        if (!curr) {
+            cout << "Book not found.\n";
+            return;
+        }
+
+        prev->next = curr->next;
+        delete curr;
+        cout << "Book deleted.\n";
+    }
+
+    // Update Book
+    void updateBook(int id) {
+        Book* temp = head;
+        while (temp) {
+            if (temp->id == id) {
+                cout << "Enter new name: ";
+                cin.ignore();
+                getline(cin, temp->name);
+                cout << "Enter new author: ";
+                getline(cin, temp->author);
+
+                cout << "Book updated.\n";
+                return;
+            }
+            temp = temp->next;
+        }
+        cout << "Book not found.\n";
+    }
+};
+
+int main() {
+    Library lib;
+    int choice;
+
+    while (true) {
+        cout << "\n=== LIBRARY MANAGEMENT SYSTEM ===\n";
+        cout << "1. Add Book\n2. Display Books\n3. Search Book\n4. Delete Book\n5. Update Book\n6. Exit\n";
+        cout << "Enter choice: ";
+        cin >> choice;
+
+        if (choice == 1) {
+            int id;
+            string name, author;
+
+            cout << "Enter book id: ";
+            cin >> id;
+            cin.ignore();
+
+            cout << "Enter book name: ";
+            getline(cin, name);
+
+            cout << "Enter author name: ";
+            getline(cin, author);
+
+            lib.addBook(id, name, author);
+        }
+        else if (choice == 2) {
+            lib.displayBooks();
+        }
+        else if (choice == 3) {
+            int id;
+            cout << "Enter book id to search: ";
+            cin >> id;
+            lib.searchBook(id);
+        }
+        else if (choice == 4) {
+            int id;
+            cout << "Enter book id to delete: ";
+            cin >> id;
+            lib.deleteBook(id);
+        }
+        else if (choice == 5) {
+            int id;
+            cout << "Enter book id to update: ";
+            cin >> id;
+            lib.updateBook(id);
+        }
+        else if (choice == 6) {
+            cout << "Exiting...\n";
+            break;
+        }
+        else {
+            cout << "Invalid choice! Try again.\n";
+        }
+    }
+
+    return 0;
+}
